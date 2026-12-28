@@ -47,7 +47,7 @@ function DealCard({ deal: _deal, startup, remainingCapital, onLead, onFollow, on
         <div className="flex gap-2">
           <button
             onClick={onLead}
-            disabled={!canAffordLead}
+            disabled={disabled || !canAffordLead}
             className="flex-1 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-lg text-sm font-semibold transition-colors"
           >
             確定
@@ -74,7 +74,7 @@ function DealCard({ deal: _deal, startup, remainingCapital, onLead, onFollow, on
         <div className="flex gap-2">
           <button
             onClick={onFollow}
-            disabled={!canAffordFollow}
+            disabled={disabled || !canAffordFollow}
             className="flex-1 px-4 py-2 bg-slate-600 hover:bg-slate-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-lg text-sm font-semibold transition-colors"
           >
             確定
@@ -174,7 +174,8 @@ function FollowOnCard({ startup, onConfirm, disabled }: {
         <div className="flex gap-2">
           <button
             onClick={onConfirm}
-            className="flex-1 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-semibold transition-colors"
+            disabled={disabled}
+            className="flex-1 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-lg text-sm font-semibold transition-colors"
           >
             投資実行
           </button>
@@ -257,7 +258,8 @@ function WriteOffCard({ startup, totalInvested, onConfirm, disabled }: {
         <div className="flex gap-2">
           <button
             onClick={onConfirm}
-            className="flex-1 px-4 py-2 bg-red-700 hover:bg-red-600 text-white rounded-lg text-sm font-semibold transition-colors"
+            disabled={disabled}
+            className="flex-1 px-4 py-2 bg-red-700 hover:bg-red-600 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-lg text-sm font-semibold transition-colors"
           >
             損切り実行
           </button>

@@ -106,7 +106,27 @@ function initializeGame(
 // --- ゲームロジックReducer ---
 // ゲームの状態変化のみを担当（画面遷移はappReducerが担当）
 
+// 個別ディールでアクションを1消費する操作
+const ACTION_CONSUMING_TYPES: ReadonlySet<GameAction['type']> = new Set([
+  'INVEST_LEAD',
+  'INVEST_FOLLOW',
+  'FOLLOW_ON',
+  'DECLINE_DEAL',
+  'WRITE_OFF',
+  'PASS_ACTION',
+]);
+
 function gameReducer(state: GameState, action: GameAction): GameState {
+  // 残りアクションが無ければ受け付けない。
+  // 共有ディールも INVEST_LEAD / INVEST_FOLLOW を使うが、アクション上限の対象外なので個別ディールに限る。
+  if (
+    state.currentPhase === 'deal_individual' &&
+    state.actionsRemaining <= 0 &&
+    ACTION_CONSUMING_TYPES.has(action.type)
+  ) {
+    return state;
+  }
+
   switch (action.type) {
 
     // ──── ラウンド進行 ────
