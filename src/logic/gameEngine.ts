@@ -121,7 +121,7 @@ function applyGrowthValuation(
   event: EventCard | null,
   sector: Sector,
 ): number {
-  let base = current;
+  let base: number;
 
   if (result === 'growth') {
     const { min, max } = VALUATION_MULTIPLIER.growth;
@@ -306,7 +306,7 @@ export function applyGrowthResultsToState(
     const r = resultMap.get(startup.id);
     if (!r) return { ...startup, stageAdvancedThisRound: false };
 
-    let newStatus = startup.status;
+    let newStatus: Startup['status'];
     let consecutiveStruggling = startup.consecutiveStruggling;
     let exitValuation = startup.exitValuation;
     let exitRound = startup.exitRound;

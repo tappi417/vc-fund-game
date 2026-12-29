@@ -17,9 +17,10 @@ const HINT_COLORS: Record<string, string> = {
 
 // ── 手札ディールカード ────────────────────────────────────────────
 
-function DealCard({ deal: _deal, startup, onLead, onFollow, onPass, disabled }: {
+function DealCard({ deal: _deal, startup, remainingCapital, onLead, onFollow, onPass, disabled }: {
   deal: DealCard;
   startup: Startup;
+  remainingCapital: number;
   onLead: () => void;
   onFollow: () => void;
   onPass: () => void;
@@ -29,6 +30,8 @@ function DealCard({ deal: _deal, startup, onLead, onFollow, onPass, disabled }: 
 
   const leadAmount = Math.round(startup.currentValuation * LEAD_INVESTMENT_RATE);
   const followAmount = Math.round(startup.currentValuation * FOLLOW_INVESTMENT_RATE);
+  const canAffordLead = remainingCapital >= leadAmount;
+  const canAffordFollow = remainingCapital >= followAmount;
 
   if (mode === 'confirm_lead') {
     return (
@@ -44,7 +47,8 @@ function DealCard({ deal: _deal, startup, onLead, onFollow, onPass, disabled }: 
         <div className="flex gap-2">
           <button
             onClick={onLead}
-            className="flex-1 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-sm font-semibold transition-colors"
+            disabled={disabled || !canAffordLead}
+            className="flex-1 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-lg text-sm font-semibold transition-colors"
           >
             確定
           </button>
@@ -70,7 +74,8 @@ function DealCard({ deal: _deal, startup, onLead, onFollow, onPass, disabled }: 
         <div className="flex gap-2">
           <button
             onClick={onFollow}
-            className="flex-1 px-4 py-2 bg-slate-600 hover:bg-slate-500 text-white rounded-lg text-sm font-semibold transition-colors"
+            disabled={disabled || !canAffordFollow}
+            className="flex-1 px-4 py-2 bg-slate-600 hover:bg-slate-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-lg text-sm font-semibold transition-colors"
           >
             確定
           </button>
@@ -121,14 +126,14 @@ function DealCard({ deal: _deal, startup, onLead, onFollow, onPass, disabled }: 
       <div className="flex gap-2">
         <button
           onClick={() => setMode('confirm_lead')}
-          disabled={disabled}
+          disabled={disabled || !canAffordLead}
           className="flex-1 px-3 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm rounded-lg transition-colors"
         >
           リード {formatCurrency(leadAmount)}
         </button>
         <button
           onClick={() => setMode('confirm_follow')}
-          disabled={disabled}
+          disabled={disabled || !canAffordFollow}
           className="flex-1 px-3 py-2 bg-slate-600 hover:bg-slate-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm rounded-lg transition-colors"
         >
           フォロー {formatCurrency(followAmount)}
@@ -169,7 +174,8 @@ function FollowOnCard({ startup, onConfirm, disabled }: {
         <div className="flex gap-2">
           <button
             onClick={onConfirm}
-            className="flex-1 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-semibold transition-colors"
+            disabled={disabled}
+            className="flex-1 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-lg text-sm font-semibold transition-colors"
           >
             投資実行
           </button>
@@ -252,7 +258,8 @@ function WriteOffCard({ startup, totalInvested, onConfirm, disabled }: {
         <div className="flex gap-2">
           <button
             onClick={onConfirm}
-            className="flex-1 px-4 py-2 bg-red-700 hover:bg-red-600 text-white rounded-lg text-sm font-semibold transition-colors"
+            disabled={disabled}
+            className="flex-1 px-4 py-2 bg-red-700 hover:bg-red-600 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-lg text-sm font-semibold transition-colors"
           >
             損切り実行
           </button>
@@ -419,6 +426,7 @@ export function DealIndividualPhase() {
                   key={deal.startupId}
                   deal={deal}
                   startup={startup}
+                  remainingCapital={currentPlayer.remainingCapital}
                   onLead={() => handleLead(deal.startupId)}
                   onFollow={() => handleFollow(deal.startupId)}
                   onPass={() => handleDecline(deal.startupId)}
